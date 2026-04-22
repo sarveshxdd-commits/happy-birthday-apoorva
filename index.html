@@ -105,6 +105,39 @@
 </div>
 
 <script>
+// Birthday music using Web Audio API
+function playBirthdayMusic(){
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  // Happy Birthday notes: C C D C F E | C C D C G F | C C C(high) A F E D | Bb Bb A F G F
+  const notes = [
+    261,261,293,261,349,330,0,
+    261,261,293,261,392,349,0,
+    261,261,523,440,349,330,293,0,
+    466,466,440,349,392,349
+  ];
+  const durations = [
+    .25,.25,.5,.5,.5,1,.2,
+    .25,.25,.5,.5,.5,1,.2,
+    .25,.25,.5,.5,.5,.5,.75,.2,
+    .25,.25,.5,.5,.5,1
+  ];
+  let t = ctx.currentTime + 0.1;
+  notes.forEach((freq, i) => {
+    if(freq > 0){
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.type = 'sine';
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.8, t + 0.02);
+      g.gain.linearRampToValueAtTime(0, t + durations[i] - 0.05);
+      o.start(t); o.stop(t + durations[i]);
+    }
+    t += durations[i];
+  });
+}
+
 // Stars
 const starsEl=document.getElementById('stars');
 for(let i=0;i<80;i++){
@@ -201,6 +234,7 @@ function openGift(e){
   },350);
 
   setTimeout(()=>spawnWhooperTexts(),300);
+  setTimeout(()=>playBirthdayMusic(),600);
 
   setTimeout(()=>{
     document.getElementById('gift-screen').classList.add('hide');
